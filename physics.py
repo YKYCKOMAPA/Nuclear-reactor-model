@@ -231,10 +231,10 @@ def solve_neutronics(p: Params, h_in: float):
     leak_top = p.D * (phi[-1] - phi[-2]) / h    # +D dPhi/dz|_H ~ D*(phi[-1]-phi[-2])/h
     leak_z = leak_bottom + leak_top
 
-    birth = np.trapz(p.nuSigma_f * phi, z)
-    absorb = np.trapz(p.Sigma_a * phi, z)
-    rod_abs = np.trapz(rod_profile(z, p, h_in) * phi, z)
-    radial_leak = np.trapz(sigma_r(p) * phi, z)
+    birth = np.trapezoid(p.nuSigma_f * phi, z)
+    absorb = np.trapezoid(p.Sigma_a * phi, z)
+    rod_abs = np.trapezoid(rod_profile(z, p, h_in) * phi, z)
+    radial_leak = np.trapezoid(sigma_r(p) * phi, z)
 
     total_losses = absorb + rod_abs + radial_leak + leak_z
     rod_fraction = rod_abs / birth if birth > 0 else 0.0
@@ -308,7 +308,7 @@ def solve_full(p: Params, h_in: float):
     T = solve_thermal(p, res["z"], res["q"])
     res["T"] = T
     res["T_max"] = float(T.max())
-    res["T_avg"] = float(np.trapz(T, res["z"]) / p.H)
+    res["T_avg"] = float(np.trapezoid(T, res["z"]) / p.H)
     return res
 
 
